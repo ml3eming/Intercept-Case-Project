@@ -1,0 +1,39 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-thin-slice",
+  "upstream_ids": [
+    "NFR2.1", "NFR3.1", "NFR3.2", "NFR3.3", "NFR11.1", "NFR11.2", "NFR11.3", "NFR5.1",
+    "NFR7.1", "NFR7.2", "NFR7.3", "NFR7.4", "NFR7.5", "NFR7.6", "NFR7.7", "NFR7.8",
+    "NFR12.1", "NFR12.2", "NFR12.3", "NFR12.4", "NFR12.5",
+    "NFR4.1", "NFR4.2", "NFR5.2", "NFR6.1", "NFR8.1", "NFR9.1"
+  ],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "Title has one button and How to play opens with Skip focused, so Play then Skip reaches round 1 (performance-design.md, Loading Design)" },
+    { "id": "NFR3.1", "status": "OK", "target": "Five small own files, no images, deferred scripts, custom ten-meg profile check (performance-design.md, Loading Design and Checking Plan)" },
+    { "id": "NFR3.2", "status": "OK", "target": "Hand-written unminified files with a size command run now and in U7 (performance-design.md, Loading Design)" },
+    { "id": "NFR3.3", "status": "OK", "target": "Font link last in the page, connection hints in the head, display swap, fallback font list, hanging-host check (performance-design.md, Loading Design and Checking Plan)" },
+    { "id": "NFR11.1", "status": "OK", "target": "Fallback font list with no width-dependent layout (performance-design.md, Failure Design)" },
+    { "id": "NFR11.2", "status": "OK", "target": "Loading paragraph for a missing ui.js; ui.js start check of ChipQuest.data and ChipQuest.rules and an error catch show Something went wrong; one check per missing file (performance-design.md, Failure Design and Checking Plan)" },
+    { "id": "NFR11.3", "status": "OK", "target": "One in-memory run object, nothing written anywhere (performance-design.md, Failure Design)" },
+    { "id": "NFR5.1", "status": "OK", "target": "Viewport meta tag and flexible widths (performance-design.md, Failure Design)" },
+    { "id": "NFR7.1", "status": "OK", "target": "No storage, cookies, forms or inputs, enforced by the enumerated text-search test (security-design.md, The Checks)" },
+    { "id": "NFR7.2", "status": "OK", "target": "Content security tag with connect-src none, console fetch refusal check and network list check (security-design.md, The Checks and The Content Security Tag)" },
+    { "id": "NFR7.3", "status": "OK", "target": "Console-only tracking stub with a console and never-throws test, plus the network-call text search (security-design.md, The Checks)" },
+    { "id": "NFR7.4", "status": "OK", "target": "No inline script, style attribute or handler attribute, enforced by the tag and the tag-only text-search patterns (security-design.md, The Checks)" },
+    { "id": "NFR7.5", "status": "OK", "target": "No text input exists; nothing the player does leaves the page (security-design.md, Input and Output Handling)" },
+    { "id": "NFR7.6", "status": "OK", "target": "Text written with textContent only, enforced by the text-search test (security-design.md, The Checks)" },
+    { "id": "NFR7.7", "status": "OK", "target": "Plain coloured blocks and fictional names only (security-design.md, Defence in Depth layer 4)" },
+    { "id": "NFR7.8", "status": "OK", "target": "Illustrative footer on every screen (security-design.md, Defence in Depth layer 4)" },
+    { "id": "NFR12.1", "status": "OK", "target": "Technology and Quality Controls, NFR12.1 row (logical-components.md)" },
+    { "id": "NFR12.2", "status": "OK", "target": "Technology and Quality Controls, NFR12.2 row (logical-components.md)" },
+    { "id": "NFR12.3", "status": "OK", "target": "Technology and Quality Controls, NFR12.3 row (logical-components.md)" },
+    { "id": "NFR12.4", "status": "OK", "target": "Technology and Quality Controls, NFR12.4 row (logical-components.md)" },
+    { "id": "NFR12.5", "status": "OK", "target": "Technology and Quality Controls, NFR12.5 row (logical-components.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "Technology and Quality Controls, NFR4.1 and NFR4.2 row (logical-components.md)" },
+    { "id": "NFR4.2", "status": "OK", "target": "Technology and Quality Controls, NFR4.1 and NFR4.2 row (logical-components.md)" },
+    { "id": "NFR5.2", "status": "N/A", "target": "the 700 and 500 pixel media rules are built in U5; this unit uses one fluid layout (logical-components.md, Technology and Quality Controls)" },
+    { "id": "NFR6.1", "status": "OK", "target": "Technology and Quality Controls, NFR6.1 row (logical-components.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "Technology and Quality Controls, NFR8.1 row (logical-components.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "Technology and Quality Controls, NFR9.1 row (logical-components.md)" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-balance-simulation",
+  "version": 1,
+  "writes": [
+    { "path": "sim/sim.js" },
+    { "path": "tests/sim.test.js" },
+    { "path": "tests/checks.test.js" },
+    { "path": "docs/balance.md" }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-rules-engine",
+  "upstream_ids": ["AC3.3.1","AC3.3.2","AC3.3.3","AC3.3.4","AC4.1.1","AC4.1.2","AC4.1.3","AC4.1.4","AC4.1.5","AC4.3.1","AC4.3.2","AC4.3.3","AC4.3.4","AC5.2.1","AC5.2.2","AC5.2.3","AC5.2.4","AC5.2.5","AC6.1.1","AC6.1.2","AC6.1.3","AC6.1.4","AC6.2.1","AC6.2.2","AC6.2.3","AC6.4.1","AC6.4.2","AC6.4.3"],
+  "coverage": [
+    { "id": "AC3.3.1", "status": "OK", "target": "BR2.1" },
+    { "id": "AC3.3.2", "status": "OK", "target": "BR2.1" },
+    { "id": "AC3.3.3", "status": "N/A", "target": "u4-screen-content" },
+    { "id": "AC3.3.4", "status": "N/A", "target": "u4-screen-content" },
+    { "id": "AC4.1.1", "status": "OK", "target": "BR1.1" },
+    { "id": "AC4.1.2", "status": "OK", "target": "BR1.1" },
+    { "id": "AC4.1.3", "status": "OK", "target": "BR1.5" },
+    { "id": "AC4.1.4", "status": "OK", "target": "BR1.2" },
+    { "id": "AC4.1.5", "status": "OK", "target": "BR1.6" },
+    { "id": "AC4.3.1", "status": "OK", "target": "BR1.4" },
+    { "id": "AC4.3.2", "status": "OK", "target": "BR1.4" },
+    { "id": "AC4.3.3", "status": "OK", "target": "BR1.4" },
+    { "id": "AC4.3.4", "status": "OK", "target": "BR1.4" },
+    { "id": "AC5.2.1", "status": "OK", "target": "BR3.1" },
+    { "id": "AC5.2.2", "status": "OK", "target": "BR3.1" },
+    { "id": "AC5.2.3", "status": "OK", "target": "BR3.2" },
+    { "id": "AC5.2.4", "status": "OK", "target": "BR3.1" },
+    { "id": "AC5.2.5", "status": "OK", "target": "BR3.3" },
+    { "id": "AC6.1.1", "status": "N/A", "target": "u6-end-of-game" },
+    { "id": "AC6.1.2", "status": "N/A", "target": "u6-end-of-game" },
+    { "id": "AC6.1.3", "status": "OK", "target": "BR4.1" },
+    { "id": "AC6.1.4", "status": "OK", "target": "BR5.2" },
+    { "id": "AC6.2.1", "status": "OK", "target": "BR5.3" },
+    { "id": "AC6.2.2", "status": "OK", "target": "BR5.3" },
+    { "id": "AC6.2.3", "status": "N/A", "target": "u6-end-of-game" },
+    { "id": "AC6.4.1", "status": "OK", "target": "BR6.1" },
+    { "id": "AC6.4.2", "status": "OK", "target": "BR1.5" },
+    { "id": "AC6.4.3", "status": "OK", "target": "BR2.2" }
+  ],
+  "reverse": [
+    { "id": "BR1.3", "status": "N/A", "target": "the power step comes from FR4.3; AC4.1.1 shows battery falling by 2 but is covered through the speed rule BR1.1" },
+    { "id": "BR5.1", "status": "N/A", "target": "the result hint line comes from FR12 and has no acceptance criterion of its own in this unit; its wording is written by unit 4" },
+    { "id": "BR5.4", "status": "N/A", "target": "thousands separators come from the share text and the corner sweep (scores show separators); no acceptance criterion names them for this unit" },
+    { "id": "BR6.2", "status": "N/A", "target": "the data check comes from NFR8 and the contract's failure behaviour, with no acceptance criterion" }
+  ]
+}

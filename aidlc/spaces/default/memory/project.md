@@ -58,11 +58,19 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER collect personal information from players. (affirmed 2026-12-15)
+
+- NEVER make tracking or analytics network calls; Google Fonts is the only outside request. (affirmed 2026-12-15)
+
+- NEVER use existing characters or brands. (affirmed 2026-12-15)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS label all numbers and chips shown in the game as illustrative. (affirmed 2026-12-15)
 
 ## Corrections
 

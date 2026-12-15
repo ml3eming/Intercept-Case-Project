@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-balance-simulation",
+  "upstream_ids": ["NFR7.1","NFR7.2","NFR7.3","NFR7.4","NFR7.5","NFR12.8","NFR7.6","NFR7.7","NFR7.8","NFR7.9"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "Security Design, Approach layer 4, The Checks (no personal-data words, shape tests) (security-design.md)" },
+    { "id": "NFR7.2", "status": "OK", "target": "Security Design, Approach layer 1, The Checks (no network or other program) (security-design.md)" },
+    { "id": "NFR7.3", "status": "OK", "target": "Security Design, Approach layer 1, The Checks (loads only four modules) (security-design.md)" },
+    { "id": "NFR7.4", "status": "OK", "target": "Security Design, Approach layers 2 and 3, The Checks (writes only in saveReport and defaultIo, shape tests) (security-design.md)" },
+    { "id": "NFR7.5", "status": "OK", "target": "Security Design, Approach layer 3, The Checks (one fixed path) (security-design.md)" },
+    { "id": "NFR12.8", "status": "OK", "target": "Logical Components, Technology and Quality Controls, NFR12.8 row (logical-components.md)" },
+    { "id": "NFR7.6", "status": "OK", "target": "Security Design, The Checks (no code from text) (security-design.md)" },
+    { "id": "NFR7.7", "status": "OK", "target": "Security Design, Approach layer 4, The Checks (no machine or time detail) (security-design.md)" },
+    { "id": "NFR7.8", "status": "OK", "target": "Security Design, Approach layer 5, The Checks (shape tests for bad options) (security-design.md)" },
+    { "id": "NFR7.9", "status": "OK", "target": "Security Design, Approach layer 4, The Checks (shape tests) (security-design.md)" }
+  ]
+}

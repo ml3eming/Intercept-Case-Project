@@ -1,0 +1,267 @@
+/* Chip Quest styles (thin slice). Tokens come from design-system-mapping.md.
+   Every number and chip shown in the game is illustrative. */
+
+:root {
+  --background: #12161F;
+  --panel: #1C2230;
+  --line: #2C3446;
+  --text: #F2F4F8;
+  --muted: #9AA3B5;
+  --accent: #C6F432;
+  --warning: #FF8A3D;
+  --heart: #FF5C7A;
+  --pebble: #A78BFA;
+  --halden: #4FD1C5;
+  --blazer: #FF6B4A;
+
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+.note,
+.site-footer {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.site-footer {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+.site-footer p {
+  margin: 0 0 var(--space-1);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.chip-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.chip-block {
+  display: inline-block;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 2px solid var(--muted);
+  background: var(--muted);
+}
+
+.chip-block.small {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  vertical-align: middle;
+  margin-right: var(--space-2);
+}
+
+button {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--background);
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+button:active {
+  filter: brightness(0.9);
+}
+
+button:disabled,
+button[aria-disabled="true"] {
+  background: var(--panel);
+  color: var(--muted);
+  border-color: var(--muted);
+  cursor: not-allowed;
+  filter: none;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.reason {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.refusal {
+  color: var(--warning);
+  font-size: 14px;
+}
+
+.chip-choices {
+  border: 0;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chip-choices legend {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.chip-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+}
+
+.chip-choice.disabled {
+  color: var(--muted);
+}
+
+.chip-choice input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.chip-choice label {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+ol,
+ul {
+  padding-left: var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.state-lines {
+  list-style: none;
+  padding: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+
+.state-lines li {
+  margin-bottom: var(--space-1);
+}
+
+@media (min-width: 700px) {
+  main {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+}

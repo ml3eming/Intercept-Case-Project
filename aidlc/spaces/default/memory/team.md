@@ -7,21 +7,24 @@
 
 ## Way of Working
 
-<!-- Affirmed during practices-discovery. Example: -->
-<!-- We use GitHub Flow with feature branches. Branches live 3-5 days max. -->
-<!-- Hotfixes branch from main and merge back via expedited review. -->
+- **Integration branch**: main
+- We work on a short-lived branch per step, and merge it into `main` when the step is approved. We keep no long-lived release branches. [Q1]
+- Each unit of work from the brief (rules engine, simulation, screens, responsive pass, end-of-game, ship) ends with passing tests, a short summary, and human approval before the next unit starts. [source: brief section 8]
 
 ## Walking Skeleton
 
-<!-- Affirmed during practices-discovery. Example: -->
-<!-- We don't run a walking skeleton — our deployment pipeline is mature -->
-<!-- and the slice cost outweighs the value at our maturity stage. -->
+- Yes: we build a thin end-to-end slice first, then add features. The slice is the six-screen state machine wired to a minimal rules engine, so the pieces are proven to connect before the real features go in. [Q2]
+- The slice is verified by loading `index.html` in a browser and playing one round through to the result screen.
 
 ## Testing Posture
 
-<!-- Affirmed during practices-discovery. Example: -->
-<!-- We use BDD. Specifications drive scenarios; scenarios drive code. -->
-<!-- Each Unit ships with feature files in /features/. -->
+- **Methodology**: test-after
+- **Ordering**: Write each piece of code first (the pure game rules in `game.js` first), then write and run that piece's tests before moving to the next piece.
+- **Methodology evidence**: affirmed in Q3, "After each piece of code: write the game rules, then their tests".
+- Coverage: at least 80% line coverage on `game.js`, plus the balance simulation (`sim/sim.js`) run as a pass or fail check. This is the pass/fail gate. [Q4]
+- Rule tests cover turn order, win and lose checks, scoring and the budget gate, with a seeded random function injected so results are repeatable. [source: brief sections 6 and 8]
+- DOM rendering in `ui.js` is verified by manual playtest, not unit tests.
+- Manual checks on a real phone and a real laptop (Chrome and Safari) before ship. [source: brief section 9]
 
 ## Guard Policy
 
@@ -29,14 +32,19 @@
 
 ## Deployment
 
-<!-- Affirmed during practices-discovery. -->
+- We publish to GitHub Pages from `main` only. There is one environment, the live Pages site; no staging tier. [Q5]
+- After each publish, we play the live link once as the smoke test. [Q5]
+- Rollback is reverting the change on `main` and letting Pages redeploy. [Q5]
+- No CI: tests and the simulation run locally with Node. [Q5]
 
 ## Code Style
 
-<!-- Team-specific conventions beyond the linter. Example: -->
-<!-- - Prefer named exports over default exports -->
-<!-- - All async functions return Result<T, E>, never throw -->
-
+- Plain HTML, CSS and JavaScript, with no framework and no build step. [Q6]
+- Game rules (`game.js`) stay pure (state in, state out, no DOM access) and are kept separate from the screens (`ui.js`). [Q6]
+- Every tunable number lives in one data file, `data.js`. [Q6]
+- No automatic formatter or linter. [Q6]
+- Language-idiomatic naming (camelCase for JS).
+- Real `<button>` elements, visible focus states, touch targets of at least 44px, text contrast of at least 4.5:1, and never colour alone. [source: brief section 5.2]
 ## Forbidden
 
 <!-- Team-specific forbidden patterns -->

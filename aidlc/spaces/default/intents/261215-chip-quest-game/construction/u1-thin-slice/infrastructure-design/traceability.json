@@ -1,0 +1,39 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-thin-slice",
+  "upstream_ids": [
+    "NFR3.1", "NFR3.2", "NFR3.3", "NFR2.1", "NFR11.1", "NFR11.2", "NFR11.3", "NFR5.1",
+    "NFR7.2", "NFR7.3", "NFR7.4", "NFR7.5", "NFR7.1", "NFR7.6", "NFR7.7", "NFR7.8",
+    "NFR12.1", "NFR12.2", "NFR12.3", "NFR12.4", "NFR12.5",
+    "NFR4.1", "NFR4.2", "NFR5.2", "NFR6.1", "NFR8.1", "NFR9.1"
+  ],
+  "coverage": [
+    { "id": "NFR3.1", "status": "OK", "target": "Monitoring Metrics row Title screen playable; Release stage 7 smoke test (monitoring-design.md, cicd-pipeline.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "Release stage 2 size command and Monitoring Metrics row own files total size (cicd-pipeline.md, monitoring-design.md)" },
+    { "id": "NFR3.3", "status": "OK", "target": "Google Fonts service row: linked last with connection hints, fallback fonts (infrastructure-specification.md)" },
+    { "id": "NFR2.1", "status": "N/A", "target": "a two-press path through the screens has no hosting or release part; it is covered in the performance design and the playtest in U7" },
+    { "id": "NFR11.1", "status": "OK", "target": "Google Fonts service row notes fallback fonts if the host is slow or unavailable (infrastructure-specification.md)" },
+    { "id": "NFR11.2", "status": "OK", "target": "Monitoring Logs and Tracing page failure row; Alerts person's notice row (monitoring-design.md)" },
+    { "id": "NFR11.3", "status": "OK", "target": "Deployment Storage row: nothing saved on the server or in the browser (infrastructure-specification.md)" },
+    { "id": "NFR5.1", "status": "N/A", "target": "the viewport tag is a page setting with no hosting or release part, covered in the performance design" },
+    { "id": "NFR7.2", "status": "OK", "target": "Deployment Networking row and Release stage 7 network list check (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR7.3", "status": "OK", "target": "Monitoring Logs row and Metrics row events recorded by the stub (monitoring-design.md)" },
+    { "id": "NFR7.4", "status": "OK", "target": "Release stage 2 runs the text-search test for inline code (cicd-pipeline.md)" },
+    { "id": "NFR7.5", "status": "N/A", "target": "no text input exists, so there is nothing to hold or send; this has no hosting or release part and is covered in the security design" },
+    { "id": "NFR7.1", "status": "OK", "target": "Deployment Storage row and Release stage 2 text-search test (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR7.6", "status": "OK", "target": "Release stage 2 text-search test for markup from text (cicd-pipeline.md)" },
+    { "id": "NFR7.7", "status": "OK", "target": "Infrastructure Services: no third-party service other than Google Fonts and no brand beyond the fictional company (infrastructure-specification.md)" },
+    { "id": "NFR7.8", "status": "N/A", "target": "the illustrative footer is page content with no hosting or release part, covered in the security design" },
+    { "id": "NFR12.1", "status": "OK", "target": "Deployment Compute model row: no server code, no build (infrastructure-specification.md)" },
+    { "id": "NFR12.2", "status": "OK", "target": "Release stage 3 plays from a local server or a folder as the security design decides (cicd-pipeline.md)" },
+    { "id": "NFR12.3", "status": "OK", "target": "Release stage 2 recorded unit check with the 80 percent coverage floor (cicd-pipeline.md)" },
+    { "id": "NFR12.4", "status": "OK", "target": "Why There Is No Pipeline and Artifacts rows: no package file, no build output (cicd-pipeline.md)" },
+    { "id": "NFR12.5", "status": "OK", "target": "Google Fonts service row (infrastructure-specification.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "Release stage 7 smoke test on the live link in the latest browsers, full device checks in U7 (cicd-pipeline.md)" },
+    { "id": "NFR4.2", "status": "N/A", "target": "using only widely supported features is a code rule with no hosting or release part, covered in the logical components" },
+    { "id": "NFR5.2", "status": "N/A", "target": "media rules are built in U5; no hosting or release part" },
+    { "id": "NFR6.1", "status": "N/A", "target": "accessibility basics are page content with no hosting or release part, covered in the logical components" },
+    { "id": "NFR8.1", "status": "OK", "target": "Release stage 2 recorded unit check runs the rules tests (cicd-pipeline.md)" },
+    { "id": "NFR9.1", "status": "OK", "target": "Release stage 2 recorded unit check runs the data-file tests (cicd-pipeline.md)" }
+  ]
+}
