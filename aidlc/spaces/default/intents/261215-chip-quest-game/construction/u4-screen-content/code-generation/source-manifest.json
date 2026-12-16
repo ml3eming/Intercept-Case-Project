@@ -1,0 +1,13 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-screen-content",
+  "version": 1,
+  "writes": [
+    { "path": "ui.js" },
+    { "path": "style.css" },
+    { "path": "data.js" },
+    { "path": "game.js" },
+    { "path": "tests/preview.test.js" },
+    { "path": "tests/checks.test.js" }
+  ]
+}

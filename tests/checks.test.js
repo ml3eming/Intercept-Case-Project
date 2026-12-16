@@ -42,8 +42,78 @@ const PATTERNS = [
   { name: 'text inputs or forms', regex: /<form|<input type="text"|<textarea/, files: ['index.html', 'ui.js'], bad: '<input type="text" name="a">' },
   { name: 'inline script with a body', regex: /<script(?![^>]*\ssrc=)[^>]*>\s*\S/, files: ['index.html'], bad: '<script>alert(1)</script>' },
   { name: 'style attribute', regex: / style="/, files: ['index.html'], bad: '<p style="color:red">x</p>' },
-  { name: 'inline event handler', regex: /<[^>]+\son[a-z]+=/, files: ['index.html'], bad: '<button onclick="go()">x</button>' }
+  { name: 'inline event handler', regex: /<[^>]+\son[a-z]+=/, files: ['index.html'], bad: '<button onclick="go()">x</button>' },
+  // ui.js fences added in unit 4 (security-design.md). The screen makes elements both with
+  // document.createElement( and with its own node( helper, so each search matches either, with
+  // single or double quotes around the element name.
+  { name: 'scripted text box, form or select in ui.js (NFR7.1)', regex: /(?:createElement\(|\bnode\()\s*(['"])(?:textarea|form|select)\1/, files: ['ui.js'], bad: "var box = node('textarea', '');" },
+  { name: 'input made by the node helper in ui.js (only the radio input is built directly) (NFR7.1)', regex: /\bnode\(\s*(['"])input\1/, files: ['ui.js'], bad: 'var box = node("input", null, "field");' },
+  { name: 'a .type assignment other than radio in ui.js (NFR7.1)', regex: /\.type\s*=(?!=)(?!\s*(['"])radio\1)/, files: ['ui.js'], bad: "box.type = 'text';" },
+  { name: 'a type attribute other than button or radio in ui.js (NFR7.1)', regex: /setAttribute\(\s*(['"])type\1\s*,(?!\s*(['"])(?:button|radio)\2)/, files: ['ui.js'], bad: "box.setAttribute('type', 'text');" },
+  { name: 'personal-data words in ui.js (NFR7.1)', regex: /email|password|username|userid|cookie/i, files: ['ui.js'], bad: "var email = node('p', 'Your email');" },
+  { name: 'new Image in ui.js (NFR7.2)', regex: /new\s+Image\b/, files: ['ui.js'], bad: 'var pic = new Image();' },
+  { name: 'script, link, frame, object, embed or img element made in ui.js (NFR7.2)', regex: /(?:createElement\(|\bnode\()\s*(['"])(?:script|link|frame|iframe|object|embed|img)\1/, files: ['ui.js'], bad: "var s = document.createElement('script');" },
+  { name: 'an address assigned with .src or .href in ui.js (NFR7.2)', regex: /\.(?:src|href)\s*=(?!=)/, files: ['ui.js'], bad: "link.href = 'https://example.com/a.css';" },
+  { name: 'a style set as an attribute in ui.js (NFR7.5)', regex: /setAttribute\(\s*(['"])style\1/, files: ['ui.js'], bad: "el.setAttribute('style', 'width: 3px');" },
+  // Unit 5: the style sheet alone decides the layout and holds every colour.
+  { name: 'a resize listener in ui.js (NFR5.3)', regex: /(['"])resize\1|\bonresize\b|ResizeObserver/, files: ['ui.js'], bad: "window.addEventListener('resize', render);" },
+  { name: 'a hex or rgb colour value in ui.js (NFR9.2)', regex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\brgba?\s*\(/, files: ['ui.js'], bad: "el.style.color = '#C6F432';" },
+  // Unit 6: the clipboard is only ever written, and no link is ever made.
+  { name: 'reading the clipboard in ui.js (NFR7.3)', regex: /\breadText\b|clipboard\s*\.\s*read|\.read\s*\(|\[\s*(['"])read\1\s*\]/, files: ['ui.js'], bad: 'navigator.clipboard.readText().then(show);' },
+  { name: 'a link made or an href set in ui.js (NFR7.7)', regex: /(?:createElement\(|\bnode\()\s*(['"])[aA]\1|\.href\b\s*=(?!=)|(['"])(?:xlink:)?href\2/, files: ['ui.js'], bad: "var link = node('a', 'See chips');" }
 ];
+
+test('the unit 6 text searches catch each spelling and stay quiet on the copy line', () => {
+  const byName = (start) => PATTERNS.find((p) => p.name.startsWith(start)).regex;
+  const read = byName('reading the clipboard');
+  const link = byName('a link made');
+  ['clipboard.readText()', 'navigator.clipboard.read()', 'clip.read()', "clip['read']()", "clip['readText']()"]
+    .forEach((line) => assert.ok(read.test(line), line));
+  ["document.createElement('a')", 'node("a", text)', "a.href = 'x';", "el.setAttribute('href', 'x');",
+    'el.setAttribute("href", url);', "el['href'] = url;", "el.setAttributeNS(ns, 'xlink:href', url);"]
+    .forEach((line) => assert.ok(link.test(line), line));
+  ['pending = clipboard.writeText(text);', "node('pre', text, 'share-text')", "node('table', null)"].forEach((line) => {
+    assert.ok(!read.test(line) && !link.test(line), line);
+  });
+});
+
+// Each new ui.js search must catch the variants it names: both element helpers and both quote styles.
+test('the unit 4 text searches catch both element helpers and both quote styles', () => {
+  const byName = (start) => PATTERNS.find((p) => p.name.startsWith(start)).regex;
+  const elements = byName('script, link, frame');
+  for (const tag of ['script', 'link', 'frame', 'iframe', 'object', 'embed', 'img']) {
+    for (const quote of ["'", '"']) {
+      assert.ok(elements.test('document.createElement(' + quote + tag + quote + ')'), 'createElement ' + tag + quote);
+      assert.ok(elements.test('node(' + quote + tag + quote + ', null)'), 'node ' + tag + quote);
+    }
+  }
+  const boxes = byName('scripted text box');
+  for (const tag of ['textarea', 'form', 'select']) {
+    for (const quote of ["'", '"']) {
+      assert.ok(boxes.test('document.createElement(' + quote + tag + quote + ')'), 'createElement ' + tag + quote);
+      assert.ok(boxes.test('node(' + quote + tag + quote + ')'), 'node ' + tag + quote);
+    }
+  }
+  const style = byName('a style set as an attribute in ui.js');
+  assert.ok(style.test('el.setAttribute("style", "x")') && style.test("el.setAttribute('style', 'x')"));
+  const typed = byName('a .type assignment');
+  assert.ok(typed.test('b.type = "text";') && typed.test("b.type = 'password';") && typed.test('b.type = kind;'));
+  assert.ok(!typed.test("input.type = 'radio';") && !typed.test('input.type = "radio";'), 'a radio type is allowed');
+  const attr = byName('a type attribute other than');
+  assert.ok(attr.test('b.setAttribute("type", "text")') && attr.test("b.setAttribute('type', kind)"));
+  assert.ok(!attr.test("b.setAttribute('type', 'button')") && !attr.test('b.setAttribute("type", "radio")'));
+});
+
+test('the unit 4 text searches stay quiet on the ordinary building lines of ui.js', () => {
+  const ok = ["var b = node('button', label, '');", "b.setAttribute('type', 'button');", "input.type = 'radio';",
+    "fill.style.width = fillText;", "row.style.setProperty('--chip', chip.colour);", "var n = document.createElement(tag);"];
+  const names = ['scripted text box', 'input made by the node helper', 'a .type assignment', 'a type attribute other than',
+    'new Image', 'script, link, frame', 'an address assigned', 'a style set as an attribute in ui.js'];
+  for (const start of names) {
+    const regex = PATTERNS.find((p) => p.name.startsWith(start)).regex;
+    for (const line of ok) { assert.ok(!regex.test(line), start + ' wrongly matches: ' + line); }
+  }
+});
 
 // The three loader lines at the end of game.js, matched as exact whole lines. They are the
 // only lines allowed to touch globals; the test below fails if any is missing or changed.

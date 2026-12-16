@@ -397,7 +397,8 @@ test('tiers: the proposal changes nothing in the data', () => {
   const before = JSON.stringify(REAL);
   sim.proposeTiers(POOLED, 4);
   assert.strictEqual(JSON.stringify(REAL), before);
-  assert.strictEqual(REAL.tiers, undefined);
+  assert.deepStrictEqual(REAL.tiers.map((t) => [t.lowestScore, t.highestScore]),
+    [[0, 25499], [25500, 26349], [26350, 26949], [26950, undefined]]);
 });
 
 // ---------- Step 5: number proposals ----------

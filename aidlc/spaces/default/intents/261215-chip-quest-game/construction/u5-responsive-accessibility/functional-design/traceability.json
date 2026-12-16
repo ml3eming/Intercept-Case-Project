@@ -1,0 +1,19 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-responsive-accessibility",
+  "upstream_ids": ["AC4.4.1","AC4.4.2","AC4.4.3","AC7.1.1","AC7.1.2","AC7.1.3","AC7.1.4","AC7.2.1","AC7.2.2","AC7.2.3","AC7.2.4","AC7.2.5"],
+  "coverage": [
+    { "id": "AC4.4.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.4.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.4.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.1.4", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.2.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.2.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.2.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.2.4", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC7.2.5", "status": "OK", "target": "functional-spec.md" }
+  ]
+}

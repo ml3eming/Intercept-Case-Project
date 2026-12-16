@@ -1,4 +1,4 @@
-/* Chip Quest styles (thin slice). Tokens come from design-system-mapping.md.
+/* Chip Quest styles. Tokens come from design-system-mapping.md.
    Every number and chip shown in the game is illustrative. */
 
 :root {
@@ -33,6 +33,14 @@ html {
   background: var(--background);
 }
 
+/* Room for the bottom action bar (with a wrapped reason line) when a chip card or its radio
+   is scrolled into view. Set on the cards, not the page, so focusing a button inside the bar
+   never moves the page. */
+.chip-card,
+.chip-card input {
+  scroll-margin-bottom: 160px;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -47,10 +55,12 @@ body {
 
 main {
   flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-4) var(--space-3) 0;
 }
 
 main:focus {
@@ -174,12 +184,42 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-.actions {
+/* ---------- the bottom action bar: last child of main, stuck to the window bottom ---------- */
+
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin: var(--space-4) 0;
+  margin-top: auto;
+  padding: var(--space-3) 0;
+  background: var(--background);
+  border-top: 1px solid var(--muted);
+}
+
+.action-bar p {
+  margin: 0;
+}
+
+.action-bar .reason:empty,
+.refusal-slot:empty {
+  display: none;
+}
+
+/* Kept in the page for screen readers, out of sight. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .reason {
@@ -192,12 +232,25 @@ input:focus-visible {
   font-size: 14px;
 }
 
+/* ---------- Pick: job card and chip cards ---------- */
+
+.job-card h2,
+.panel h2 {
+  font-size: 18px;
+  margin-bottom: var(--space-2);
+}
+
+.job-card p {
+  margin-bottom: var(--space-2);
+}
+
 .chip-choices {
   border: 0;
   margin: 0 0 var(--space-3);
   padding: 0;
+  min-width: 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .chip-choices legend {
@@ -208,35 +261,197 @@ input:focus-visible {
   padding: 0;
 }
 
-.chip-choice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+.chip-card {
+  --chip: var(--muted);
+  position: relative;
   background: var(--panel);
-  border: 1px solid var(--muted);
+  /* Muted grey, not the faint line colour: a control edge needs 3 to 1. */
+  border: 2px solid var(--muted);
   border-radius: 12px;
 }
 
-.chip-choice.disabled {
+.chip-card:hover {
+  border-color: var(--chip);
+}
+
+.chip-card.selected {
+  border-color: var(--chip);
+}
+
+.chip-card:focus-within {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.chip-card.disabled {
   color: var(--muted);
 }
 
-.chip-choice input {
+.chip-card.disabled:hover {
+  border-color: var(--muted);
+}
+
+.chip-card.disabled .bar-fill {
+  background: var(--muted);
+}
+
+.chip-card input {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
   width: 24px;
   height: 24px;
   margin: 0;
-  flex-shrink: 0;
 }
 
-.chip-choice label {
-  flex: 1;
-  min-height: 44px;
+.chip-card label {
+  display: block;
+  padding: var(--space-3);
+  cursor: pointer;
+}
+
+.chip-card.disabled label {
+  cursor: not-allowed;
+}
+
+.chip-head {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.chip-name {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.card-status {
+  display: block;
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+
+.chip-card.selected .card-status {
+  color: var(--accent);
+}
+
+/* ---------- stat bars (decoration plus written label and number) ---------- */
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.stat-value {
+  font-weight: 700;
+}
+
+/* The short label is for the compact layout only (see the end of this file). */
+.stat-short {
+  display: none;
+}
+
+.bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 12px;
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 6px;
+  /* The only animation in the game: a bar's width and colour, inside 0.3 seconds. */
+  transition: width 0.2s, background-color 0.2s;
+}
+
+.bar-fill.low {
+  background: var(--warning);
+}
+
+.low-word {
+  grid-column: 1 / -1;
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.low-word:empty {
+  display: none;
+}
+
+/* ---------- Battle ---------- */
+
+.battle {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hearts-line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-3);
+}
+
+.hearts {
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: var(--space-1);
+  color: var(--heart);
+}
+
+.first-line {
+  margin: var(--space-2) 0 0;
+}
+
+.log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-height: 8em;
+}
+
+.points-total {
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.laptop-only {
+  display: none;
+}
+
+.refusal-slot .refusal {
+  margin-bottom: var(--space-2);
+}
+
+/* ---------- Result ---------- */
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.compare-name {
+  grid-column: 1 / -1;
+  font-family: var(--font-head);
+  font-size: 16px;
+  margin: 0 0 var(--space-1);
+}
+
+.score-line {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 ol,
@@ -256,12 +471,222 @@ ul {
   margin-bottom: var(--space-1);
 }
 
+/* ---------- Final ---------- */
+
+/* Room for the bottom action bar, so it never hides a focused control. */
+.final-control,
+.share-text,
+.card-chips {
+  scroll-margin-bottom: 160px;
+}
+
+.final-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tier-badge {
+  font-family: var(--font-head);
+  font-weight: 700;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: var(--space-1) var(--space-3);
+}
+
+.tier-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+}
+
+.tier-part {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Marked by fill, border and the written words, never by colour alone. */
+.tier-part.current {
+  background: var(--accent);
+  color: var(--background);
+  border: 3px solid var(--text);
+  font-weight: 700;
+}
+
+.share {
+  margin-bottom: var(--space-3);
+}
+
+.share-status {
+  margin: var(--space-2) 0 0;
+}
+
+.share-status:empty {
+  margin: 0;
+}
+
+.share-text {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.share-text:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.round-list {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-3);
+}
+
+.round-list th,
+.round-list td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.cell-label {
+  display: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.halden-card {
+  border-color: var(--muted);
+}
+
+.card-chips {
+  margin: var(--space-3) 0 0;
+}
+
 @media (min-width: 700px) {
   main {
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-5) var(--space-4) 0;
   }
 
   h1 {
     font-size: 32px;
+  }
+}
+
+/* Multi-column layout: 700 pixels wide and 500 tall or more (narrower gaps), wider gaps from
+   1024. Below that, or under 500 tall at any width, everything stays in one column and the log
+   and the points panel stay hidden. The page is never redrawn on resize; only these rules change. */
+@media (min-width: 700px) and (min-height: 500px) {
+  .chip-choices {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+
+  .battle {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .laptop-only {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 500px) {
+  .chip-choices,
+  .battle {
+    gap: var(--space-4);
+  }
+}
+
+/* The one-column layout: under 700 wide, or under 500 tall at any width. The main button
+   is taller, and each chip card shows its four stats as two lines of two with short labels.
+   The full labels are only hidden from sight, so screen readers still read them. */
+@media not all and (min-width: 700px) and (min-height: 500px) {
+  .action-bar button:not(.secondary) {
+    min-height: 48px;
+  }
+
+  .chip-card label {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-3);
+  }
+
+  .chip-head,
+  .card-status {
+    grid-column: 1 / -1;
+  }
+
+  .chip-card .stat-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chip-card .stat-short {
+    display: inline;
+  }
+
+  /* The round list becomes stacked, labelled rows. The column headings are only hidden
+     from sight, so screen readers still have them. */
+  .round-list,
+  .round-list tbody,
+  .round-list tr,
+  .round-list th,
+  .round-list td {
+    display: block;
+  }
+
+  .round-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .round-list tr {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--muted);
+  }
+
+  .round-list th,
+  .round-list td {
+    padding: 0;
+    border: 0;
+  }
+
+  .cell-label {
+    display: inline;
+  }
+
+  .tier-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Full width only on a narrow window (an upright phone), not on a sideways one. */
+@media not all and (min-width: 700px) {
+  .action-bar button:not(.secondary) {
+    flex-basis: 100%;
   }
 }

@@ -296,7 +296,8 @@ test('roundResult reports outcome, reason, scans, catches, battery used and scor
   assert.ok(res.ok);
   assert.deepStrictEqual(res.report, {
     roundNumber: 1, chipId: 'pebble', outcome: 'lost', reason: 'loss-hearts', scans: 3, catches: 0,
-    batteryUsed: 9, dollarsSaved: 9, bonus: 0, score: 0, hint: ''
+    batteryUsed: 9, dollarsSaved: 9, bonus: 0, score: 0,
+    hint: data.hints.find((h) => h.hintKey === '1-pebble').text
   });
 });
 

@@ -283,6 +283,30 @@ var rules = (function () {
     });
   }
 
+  // A read-only preview of the win score for the chip deployed this round (unit 4, the Battle
+  // screen's points panel). It asks roundResult about the same round as if it had been won, so
+  // there is one scoring sum and no copy of it. It changes nothing and refuses before Deploy.
+  function previewScore(run, data) {
+    need('run', run);
+    need('data', data);
+    if (!run.battle || run.picks.length === 0) {
+      return refuse(run, 'No chip has been deployed');
+    }
+    var ifWon = withRun(run, { battle: Object.assign({}, run.battle, { outcome: 'won', reason: '' }) });
+    // roundResult cannot refuse here: a battle exists and its outcome is set to won.
+    var r = roundResult(ifWon, data).report;
+    return ok(run, {
+      basePoints: r.score - r.bonus,
+      dollarsSaved: r.dollarsSaved,
+      bonus: r.bonus,
+      total: r.score,
+      basePointsText: withCommas(r.score - r.bonus),
+      dollarsSavedText: withCommas(r.dollarsSaved),
+      bonusText: withCommas(r.bonus),
+      totalText: withCommas(r.score)
+    });
+  }
+
   // Result to Pick (rounds before the last) or to Final. The single place a round result is stored.
   function nextRound(run, data) {
     need('run', run);
@@ -398,6 +422,7 @@ var rules = (function () {
     startBattle: startBattle,
     scan: scan,
     roundResult: roundResult,
+    previewScore: previewScore,
     nextRound: nextRound,
     finalSummary: finalSummary,
     checkData: checkData

@@ -1,0 +1,10 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-responsive-accessibility",
+  "version": 1,
+  "writes": [
+    { "path": "ui.js" },
+    { "path": "style.css" },
+    { "path": "tests/checks.test.js" }
+  ]
+}

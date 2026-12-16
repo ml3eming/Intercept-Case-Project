@@ -49,9 +49,17 @@ function result(outcome, score) {
   return { outcome: outcome, score: score };
 }
 
+// A copy of the real data with no tier bands and no leaned-toward sentences.
+function plainData() {
+  const d = copyData();
+  d.tiers = [];
+  d.text = d.text.filter((t) => !t.textKey.startsWith('leaned-'));
+  return d;
+}
+
 // TEST DATA: made-up tier bands, hints and leaned-toward sentences.
 function testData() {
-  const d = copyData();
+  const d = plainData();
   d.tiers = [
     { tierNumber: 1, name: 'Test Band One', lowestScore: 0, highestScore: 499 },
     { tierNumber: 2, name: 'Test Band Two', lowestScore: 500, highestScore: 4999 },
@@ -59,7 +67,7 @@ function testData() {
     { tierNumber: 4, name: 'Test Band Four', lowestScore: 20000 }
   ];
   d.hints = [{ hintKey: '1-halden', jobNumber: 1, chipId: 'halden', text: 'Test hint for Halden.' }];
-  d.text = d.text.concat([
+  d.text = d.text.filter((t) => t.textKey !== 'hint-fallback').concat([
     { textKey: 'hint-fallback', text: 'Test fallback hint.' },
     { textKey: 'leaned-speed', text: 'Test leaned speed.' },
     { textKey: 'leaned-accuracy', text: 'Test leaned accuracy.' },
@@ -139,7 +147,10 @@ test('hint: a pair with no hint gives the fallback text (test data)', () => {
 });
 
 test('hint: no hint and no fallback gives empty text, with no error', () => {
-  assert.strictEqual(reportFor(data, 'halden', 1, alwaysHit).hint, '');
+  const d = copyData();
+  d.hints = [];
+  d.text = d.text.filter((t) => t.textKey !== 'hint-fallback');
+  assert.strictEqual(reportFor(d, 'halden', 1, alwaysHit).hint, '');
 });
 
 test('hint: a missing hints list or missing text list counts as empty', () => {
@@ -192,7 +203,7 @@ test('tier: a total below every band takes the first band (test data)', () => {
 });
 
 test('tier: no bands, an empty list or a missing list gives an empty tier and no error', () => {
-  assert.strictEqual(tierNumberFor(data, 500), null);
+  assert.strictEqual(tierNumberFor(plainData(), 500), null);
   const d = testData();
   d.tiers = [];
   assert.strictEqual(tierNumberFor(d, 500), null);
@@ -234,7 +245,7 @@ test('leaned toward: three Blazer X picks lean to speed and three Pebble B1 pick
 });
 
 test('leaned toward: a stat with no sentence gives an empty line but still names the stat', () => {
-  const r = leanFor(data, ['halden', 'halden', 'halden']);
+  const r = leanFor(plainData(), ['halden', 'halden', 'halden']);
   assert.strictEqual(r.leanedToward, 'power');
   assert.strictEqual(r.leanedLine, '');
 });
@@ -255,7 +266,7 @@ test('final summary refuses until every round has a stored result, and does not 
 
 test('worked example: lost, won, won totalling 26,100 gives the two-line share text (AC6.2.1, AC6.2.2)', () => {
   const run = finalRun(['halden', 'blazer', 'halden'], [result('lost', 0), result('won', 600), result('won', 25500)]);
-  const r = rules.finalSummary(run, data).report;
+  const r = rules.finalSummary(run, plainData()).report;
   assert.strictEqual(r.jobsDone, 2);
   assert.strictEqual(r.totalScore, 26100);
   assert.strictEqual(r.scoreText, '26,100');
@@ -273,7 +284,7 @@ test('share text with a tier adds its name in brackets and has no trailing newli
 
 test('zero wins: total 0, text "0", lowest band when bands exist, three red squares (AC6.1.3)', () => {
   const run = finalRun(['pebble', 'pebble', 'pebble'], [result('lost', 0), result('lost', 0), result('lost', 0)]);
-  const plain = rules.finalSummary(run, data).report;
+  const plain = rules.finalSummary(run, plainData()).report;
   assert.strictEqual(plain.totalScore, 0);
   assert.strictEqual(plain.scoreText, '0');
   assert.strictEqual(plain.jobsDone, 0);
@@ -299,7 +310,7 @@ test('a played three-round run gives a summary that matches the round reports', 
     run = rules.moveTo(run, 'result', data).state;
     run = rules.nextRound(run, data).state;
   }
-  const r = rules.finalSummary(run, data).report;
+  const r = rules.finalSummary(run, plainData()).report;
   assert.strictEqual(r.totalScore, 850 + 600 + 25500);
   assert.strictEqual(r.shareText, 'Chip Quest 🔋 26,950 pts\n🟩🟩🟩 Doorbell, Robot, Sensors');
 });

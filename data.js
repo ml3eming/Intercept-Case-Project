@@ -12,23 +12,61 @@ var data = {
     { chipId: 'blazer', name: 'Blazer X', speed: 9, accuracy: 90, power: 7, cost: 8, colour: '#FF6B4A' }
   ],
   jobs: [
-    { jobNumber: 1, name: 'Doorbell camera', battery: 30, budgetPerDevice: 10, devices: 1, threatName: 'Package thief', threatSpeed: 4, catchesToWin: 5 },
-    { jobNumber: 2, name: 'Warehouse robot', battery: 80, budgetPerDevice: 10, devices: 1, threatName: 'Falling boxes', threatSpeed: 8, catchesToWin: 6 },
-    { jobNumber: 3, name: 'Shelf sensors', battery: 40, budgetPerDevice: 4, devices: 500, threatName: 'Empty shelf', threatSpeed: 2, catchesToWin: 10 }
+    // needText says in a word or two what the job needed most (Final screen).
+    { jobNumber: 1, name: 'Doorbell camera', battery: 30, budgetPerDevice: 10, devices: 1, threatName: 'Package thief', threatSpeed: 4, catchesToWin: 5, needText: 'low power' },
+    { jobNumber: 2, name: 'Warehouse robot', battery: 80, budgetPerDevice: 10, devices: 1, threatName: 'Falling boxes', threatSpeed: 8, catchesToWin: 6, needText: 'speed' },
+    { jobNumber: 3, name: 'Shelf sensors', battery: 40, budgetPerDevice: 4, devices: 500, threatName: 'Empty shelf', threatSpeed: 2, catchesToWin: 10, needText: 'low cost' }
+  ],
+  // The score tiers, lowest first. Chosen by score only; the top tier has no highest score.
+  tiers: [
+    { tierNumber: 1, name: 'Chip Rookie', lowestScore: 0, highestScore: 25499 },
+    { tierNumber: 2, name: 'Chip Picker', lowestScore: 25500, highestScore: 26349 },
+    { tierNumber: 3, name: 'Systems Thinker', lowestScore: 26350, highestScore: 26949 },
+    { tierNumber: 4, name: 'Chip Architect', lowestScore: 26950 }
   ],
   // One settings object. winPoints and pointsPerDollarSaved are used from U2 on.
   settings: {
     startingHearts: 3,
     lowBatteryScans: 2,
     winPoints: 500,
-    pointsPerDollarSaved: 50
+    pointsPerDollarSaved: 50,
+    // Bar scales for the screens (unit 4): a bar is full at this number. Display only.
+    // There is no accuracy scale: accuracy is already a percentage, so its bar is that
+    // percentage of the full width (a scale of 100 cannot be added here because the
+    // existing check forbids the data number 100 as a literal in game.js).
+    barScaleSpeed: 10,
+    barScalePower: 10,
+    barScaleCost: 10,
+    // How many scan lines the Battle log keeps on screen (unit 4). Display only.
+    logLines: 5,
+    // How long the Share button reads "Copied", in milliseconds.
+    copiedMillis: 2000
   },
+  // One hand-written line per job and chip pair that can be played (unit 4).
+  // Blazer X in job 3 is over budget and can never be played, so it has no line.
+  hints: [
+    { hintKey: '1-pebble', jobNumber: 1, chipId: 'pebble', text: 'Pebble was slower than the threat (3 against 4), so it lost a heart on every scan and ran out of hearts after 3 scans.' },
+    { hintKey: '1-halden', jobNumber: 1, chipId: 'halden', text: 'Halden H2 acts first and uses only 2 battery a scan, enough for about 15 scans.' },
+    { hintKey: '1-blazer', jobNumber: 1, chipId: 'blazer', text: 'Blazer is fast, but it uses 7 battery a scan, so a battery of 30 runs out after 4 scans.' },
+    { hintKey: '2-pebble', jobNumber: 2, chipId: 'pebble', text: 'The falling boxes are faster than Pebble (8 against 3), so it lost a heart on every scan.' },
+    { hintKey: '2-halden', jobNumber: 2, chipId: 'halden', text: 'The falling boxes are faster than Halden H2 (8 against 5), so it lost a heart on every scan.' },
+    { hintKey: '2-blazer', jobNumber: 2, chipId: 'blazer', text: 'Here speed was the need: Blazer acts first (9 against 8) and its battery of 80 lasts about 11 scans.' },
+    { hintKey: '3-pebble', jobNumber: 3, chipId: 'pebble', text: 'Pebble is cheap but misses 4 in 10 scans, so 10 catches need about 17 scans and its battery lasts 13.' },
+    { hintKey: '3-halden', jobNumber: 3, chipId: 'halden', text: 'Halden H2 catches 8 in 10 scans and its battery lasts 20 scans, with $500 saved across 500 devices.' }
+  ],
   text: [
     { textKey: 'loss-hearts', text: 'Too many threats got through' },
     { textKey: 'loss-battery', text: 'Battery died' },
     { textKey: 'win-headline', text: 'YOU WON' },
     { textKey: 'loss-headline', text: 'YOU LOST' },
-    { textKey: 'page-failure', text: 'Something went wrong. Reload the page.' }
+    { textKey: 'page-failure', text: 'Something went wrong. Reload the page.' },
+    { textKey: 'hint-fallback', text: 'Not what the numbers usually give: compare what the job needed with what this chip uses.' },
+    { textKey: 'leaned-speed', text: 'Your picks leaned toward speed.' },
+    { textKey: 'leaned-accuracy', text: 'Your picks leaned toward accuracy.' },
+    { textKey: 'leaned-power', text: 'Your picks leaned toward low power.' },
+    { textKey: 'leaned-cost', text: 'Your picks leaned toward low cost.' },
+    { textKey: 'leaned-balanced', text: 'Your picks leaned toward no single stat.' },
+    { textKey: 'halden-card', text: 'Halden H2 is one of the H-Series chips.' }
   ]
 };
 
