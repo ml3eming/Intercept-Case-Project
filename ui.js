@@ -97,11 +97,75 @@ var ui = (function () {
     return b;
   }
 
+  // The three chip creatures, drawn here so nothing is loaded. Each is a body outline and
+  // where its eyes and mouth sit; data.js says which creature a chip is.
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var SPRITES = {
+    flame: {
+      body: 'M24 3C27 13 40 18 40 31C40 40 33 45 24 45C15 45 8 40 8 31C8 23 13 20 15 15C18 19 19 21 21 22C19 15 21 8 24 3Z',
+      eyes: [['18', '30'], ['30', '30']],
+      mouth: 'M20 37Q24 41 28 37'
+    },
+    drop: {
+      body: 'M24 3C24 3 40 22 40 31C40 39.5 33 45 24 45C15 45 8 39.5 8 31C8 22 24 3 24 3Z',
+      eyes: [['18', '30'], ['30', '30']],
+      mouth: 'M20 37Q24 40 28 37'
+    },
+    bolt: {
+      body: 'M30 2L7 28H19L15 46L42 19H29L36 2Z',
+      eyes: [['19', '22'], ['30', '21']],
+      mouth: 'M21 29Q26 31 30 27'
+    },
+    // The threats. "detail" is a dark marking drawn under the eyes.
+    thief: {
+      body: 'M24 4C33 4 38 11 38 19C38 24 36 27 34 29C41 32 44 38 44 45H4C4 38 7 32 14 29C12 27 10 24 10 19C10 11 15 4 24 4Z',
+      detail: 'M10 14H38V24H10Z',
+      eyes: [['18', '19'], ['30', '19']],
+      mouth: 'M20 29Q26 31 30 27'
+    },
+    box: {
+      body: 'M6 10L42 7L44 42L8 45Z',
+      detail: 'M20 9L28 8.4L28.4 17L20.4 17.6ZM12 19L22 23L21 25.5L11 21.5ZM38 18L28 23L29 25.5L39 20.5Z',
+      eyes: [['17', '29'], ['33', '28']],
+      mouth: 'M19 39Q25 34 32 38'
+    },
+    // A knight: crowned helm over armoured shoulders, eyes looking out of the visor slit.
+    knight: {
+      body: 'M11 22C11 15 16 11 24 11C32 11 37 15 37 22V30L45 35V46H3V35L11 30Z',
+      crown: 'M13 14L11 1L18 7L24 0L30 7L37 1L35 14Z',
+      detail: 'M14 16H34V26H14ZM22.5 26H25.5V34H22.5ZM11 34L24 39L37 34V37L24 42L11 37Z',
+      eyes: [['19', '21'], ['29', '21']],
+      mouth: 'M18 31H21M27 31H30'
+    }
+  };
+
+  function shape(tag, attributes) {
+    var el = document.createElementNS(SVG_NS, tag);
+    Object.keys(attributes).forEach(function (name) { el.setAttribute(name, attributes[name]); });
+    return el;
+  }
+
+  function sprite(kind) {
+    var art = SPRITES[kind];
+    var svg = shape('svg', { viewBox: '0 0 48 48', 'class': 'sprite sprite-' + kind, focusable: 'false' });
+    svg.appendChild(shape('path', { d: art.body, 'class': 'sprite-body' }));
+    if (art.detail) { svg.appendChild(shape('path', { d: art.detail, 'class': 'sprite-detail' })); }
+    if (art.crown) { svg.appendChild(shape('path', { d: art.crown, 'class': 'sprite-crown' })); }
+    var eyes = shape('g', { 'class': 'sprite-eyes' });
+    art.eyes.forEach(function (at) {
+      eyes.appendChild(shape('circle', { cx: at[0], cy: at[1], r: '4.5', 'class': 'sprite-white' }));
+      eyes.appendChild(shape('circle', { cx: at[0], cy: at[1], r: '2.2', 'class': 'sprite-pupil' }));
+    });
+    svg.appendChild(eyes);
+    svg.appendChild(shape('path', { d: art.mouth, 'class': 'sprite-mouth' }));
+    return svg;
+  }
+
   function chipBlock(chip, small) {
     var b = node('span', null, small ? 'chip-block small' : 'chip-block');
     b.setAttribute('aria-hidden', 'true');
-    b.style.backgroundColor = chip.colour;
-    b.style.borderColor = chip.colour;
+    b.style.color = chip.colour;
+    if (SPRITES[chip.icon]) { b.appendChild(sprite(chip.icon)); }
     return b;
   }
 
@@ -173,6 +237,7 @@ var ui = (function () {
   function begin(h1Text) {
     clearPause();
     mount.replaceChildren();
+    mount.className = '';
     var h1 = node('h1', h1Text);
     h1.tabIndex = -1;
     mount.appendChild(h1);
@@ -214,11 +279,11 @@ var ui = (function () {
 
   function drawTitle() {
     begin('Chip Quest');
-    mount.appendChild(node('p', 'Your doorbell camera runs on one small battery... Which chip would you trust with it?'));
+    mount.className = 'title-screen';
+    mount.appendChild(node('p', 'A thief at the porch. Boxes falling. Shelves running empty. Which chip do you deploy?'));
     var blocks = node('div', null, 'chip-blocks');
     data.chips.forEach(function (chip) { blocks.appendChild(chipBlock(chip, false)); });
     mount.appendChild(blocks);
-    mount.appendChild(node('p', 'No sign-up. Nothing saved.', 'note'));
     var row = actionBar();
     var play = button('Play', function () {
       if (apply(rules.moveTo(run, 'howto', data), row)) {
@@ -232,25 +297,40 @@ var ui = (function () {
 
   function drawHowTo() {
     begin('How to play');
+    mount.className = 'howto-screen';
     var steps = node('ol');
     [
-      'Pick a chip for the job. Over budget? It is greyed out.',
-      'Press Scan until you catch the threat.',
-      'See what the job needed, then take the next job.'
+      'Read the job: its battery, budget and threat speed.',
+      'Pick a chip. Over budget? It is greyed out.',
+      'Scan until you catch the threat.'
     ].forEach(function (s) { steps.appendChild(node('li', s)); });
-    mount.appendChild(steps);
-    mount.appendChild(node('p', 'Four things to watch:'));
-    var stats = node('ul');
+    var card = node('section', null, 'howto-card');
+    mount.appendChild(card);
+    card.appendChild(steps);
+    var rulesRow = node('div', null, 'howto-rules');
+    card.appendChild(rulesRow);
+    [
+      ['❤️', 'Hearts: you start with ' + data.settings.startingHearts + '. If the threat is faster than your chip, ' +
+        'you lose one on every scan, even when you catch it. Lose them all and you lose the round.'],
+      ['🏆', 'Score: win a round = ' + data.settings.winPoints + ' points, plus ' +
+        data.settings.pointsPerDollarSaved + ' points for every $1 you save in total. Lose a round = 0.']
+    ].forEach(function (rule) {
+      var tile = node('div', null, 'howto-tile');
+      var icon = node('span', rule[0], 'howto-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      tile.appendChild(icon);
+      tile.appendChild(node('p', rule[1]));
+      rulesRow.appendChild(tile);
+    });
+    card.appendChild(node('h2', 'Four things to watch'));
+    var stats = node('ul', null, 'howto-stats');
     [
       'Speed: who acts first',
       'Accuracy: how often a scan catches the threat',
-      'Power: battery every scan uses',
+      'Battery per scan: what every scan takes off your battery',
       'Cost: what it costs per device'
     ].forEach(function (s) { stats.appendChild(node('li', s)); });
-    mount.appendChild(stats);
-    mount.appendChild(node('p',
-      'Score: win a round = ' + data.settings.winPoints + ' points, plus ' +
-      data.settings.pointsPerDollarSaved + ' points for every $1 you save in total. Lose a round = 0.'));
+    card.appendChild(stats);
     var row = actionBar();
     function start() {
       if (apply(rules.moveTo(run, 'pick', data), row)) { render(); }
@@ -268,13 +348,22 @@ var ui = (function () {
   }
 
   // The job card: every value comes from the data file for the current round.
+  // The round's threat as a creature. Its name is always written beside it, so it is
+  // hidden from screen readers. Its colour is set in the style sheet.
+  function threatBlock(job) {
+    var b = node('span', null, 'chip-block threat-block threat-' + job.threatIcon);
+    b.setAttribute('aria-hidden', 'true');
+    if (SPRITES[job.threatIcon]) { b.appendChild(sprite(job.threatIcon)); }
+    return b;
+  }
+
   function jobCard(job) {
     var panel = node('section', null, 'panel job-card');
-    panel.appendChild(node('h2', 'The job'));
     var budget = 'Budget $' + job.budgetPerDevice + ' per device';
     if (job.devices > 1) {
       budget += ' ($' + commas(job.budgetPerDevice * job.devices) + ' for ' + job.devices + ' devices)';
     }
+    panel.appendChild(threatBlock(job));
     panel.appendChild(node('p', 'Battery ' + job.battery + ' | ' + budget + ' | ' + devicesText(job)));
     panel.appendChild(node('p', 'Threat: ' + job.threatName + ', speed ' + job.threatSpeed +
       ' | Catch ' + job.catchesToWin + ' to win'));
@@ -283,21 +372,47 @@ var ui = (function () {
     return panel;
   }
 
-  // The four stat bars of a chip card. "Uses" and "Costs" are things to keep low.
+  // The four stat bars of a chip card. "Battery per scan" and "Costs" are things to keep low.
   function chipStatBars(chip) {
     var s = data.settings;
     return [
       bar('Speed', String(chip.speed), percent(chip.speed, s.barScaleSpeed), 'good', 'Spd'),
       // Accuracy is already a whole-number percentage, so it is its own bar width.
       bar('Accuracy', chip.accuracy + '%', chip.accuracy + '%', 'good', 'Acc'),
-      bar('Uses', String(chip.power), percent(chip.power, s.barScalePower), 'low', 'Use'),
+      bar('Battery per scan', String(chip.power), percent(chip.power, s.barScalePower), 'low', 'Batt'),
       bar('Costs', '$' + chip.cost, percent(chip.cost, s.barScaleCost), 'low', 'Cost')
     ];
+  }
+
+  // What this round's whole budget buys with this chip: devices covered when there are
+  // several, money spent when there is one. Words say it too, never the bar alone.
+  function budgetBar(chip, job) {
+    var total = job.budgetPerDevice * job.devices;
+    var cost = chip.cost * job.devices;
+    var fits = cost <= total;
+    var covered = Math.min(job.devices, Math.floor(total / chip.cost));
+    var text;
+    var width;
+    if (job.devices > 1) {
+      text = fits ?
+        'All ' + commas(job.devices) + ' covered, $' + commas(total - cost) + ' left over' :
+        'Only ' + commas(covered) + ' of ' + commas(job.devices) + ' covered: all need $' + commas(cost);
+      width = percent(covered, job.devices);
+    } else {
+      text = fits ?
+        '$' + commas(cost) + ' of $' + commas(total) + ' spent, $' + commas(total - cost) + ' left over' :
+        'Needs $' + commas(cost) + ', you have $' + commas(total);
+      width = percent(cost, total);
+    }
+    var b = bar(job.devices > 1 ? 'Coverage' : 'Budget', text, width, fits ? 'good' : 'low');
+    b.root.className = 'stat coverage';
+    return b;
   }
 
   function drawPick() {
     var job = currentJob();
     begin('Round ' + run.roundNumber + ' of ' + data.jobs.length + ': ' + job.name);
+    mount.className = 'pick-screen';
     mount.appendChild(jobCard(job));
 
     var group = node('fieldset', null, 'chip-choices');
@@ -354,6 +469,7 @@ var ui = (function () {
       head.appendChild(node('span', chip.name, 'chip-name'));
       label.appendChild(head);
       chipStatBars(chip).forEach(function (b) { label.appendChild(b.root); });
+      label.appendChild(budgetBar(chip, job).root);
       var status = node('span', gate.ok ? 'Select' : gate.reason, gate.ok ? 'card-status' : 'card-status refusal');
       label.appendChild(status);
       // A heading for screen readers, outside the label so the whole card still selects.
@@ -404,6 +520,7 @@ var ui = (function () {
 
     var threat = node('section', null, 'panel threat');
     threat.appendChild(node('h2', 'Threat: ' + job.threatName));
+    threat.appendChild(threatBlock(job));
     parts.caught = bar('Caught:', '', '', 'good');
     threat.appendChild(parts.caught.root);
     var speedLine = chip.speed > job.threatSpeed ?
@@ -589,7 +706,8 @@ var ui = (function () {
   function scoreBlock(summary) {
     var block = node('p', null, 'final-score');
     block.appendChild(node('span', summary.scoreText + ' points', 'score-line'));
-    block.appendChild(node('span', summary.tier.name, 'tier-badge'));
+    var rank = summary.tier.rankText;
+    block.appendChild(node('span', summary.tier.name + (rank ? ' · ' + rank : ''), 'tier-badge'));
     return block;
   }
 
@@ -601,6 +719,7 @@ var ui = (function () {
       var current = band.tierNumber === tier.tierNumber;
       var part = node('li', null, current ? 'tier-part current' : 'tier-part');
       part.appendChild(node('span', band.name, 'tier-name'));
+      if (band.rankText) { part.appendChild(node('span', band.rankText, 'tier-rank')); }
       if (current) {
         part.setAttribute('aria-current', 'true');
         part.appendChild(node('span', 'you are here', 'tier-here'));
@@ -678,7 +797,7 @@ var ui = (function () {
       }
       Promise.resolve(pending).then(latest(showCopied), latest(showFallback));
     });
-    share.className = 'final-control';
+    share.className = 'secondary final-control';
     holder.appendChild(share);
     holder.appendChild(status);
     return { root: holder, button: share };
@@ -686,73 +805,68 @@ var ui = (function () {
 
   // One row per round. On narrow or short windows the style sheet stacks the cells and shows
   // the written labels; the roles keep the table readable to screen readers either way.
-  function roundTable(rounds) {
-    function withRole(tag, role, text, className) {
-      var el = node(tag, text, className);
-      el.setAttribute('role', role);
-      return el;
-    }
-    var headings = ['Job', 'Chip', 'Needed', 'Dollars saved', 'Points'];
-    var table = withRole('table', 'table', null, 'round-list');
-    var head = withRole('thead', 'rowgroup');
-    var headRow = withRole('tr', 'row');
-    headings.forEach(function (heading) {
-      var cell = withRole('th', 'columnheader', heading);
-      cell.setAttribute('scope', 'col');
-      headRow.appendChild(cell);
-    });
-    head.appendChild(headRow);
-    table.appendChild(head);
-    var body = withRole('tbody', 'rowgroup');
+  // Each round as a face-off: the chip picked against that round's threat, with the result
+  // written out.
+  function matchups(rounds) {
+    var list = node('ul', null, 'matchups');
     rounds.forEach(function (r) {
       var job = data.jobs.find(function (j) { return j.jobNumber === r.roundNumber; });
-      var row = withRole('tr', 'row');
-      var values = [
-        job.name,
-        chipById(r.chipId).name,
-        job.needText,
-        r.outcome === 'won' ? '$' + commas(r.dollarsSaved) : 'none',
-        commas(r.score)
-      ];
-      values.forEach(function (value, index) {
-        var cell = index === 0 ? withRole('th', 'rowheader') : withRole('td', 'cell');
-        if (index === 0) { cell.setAttribute('scope', 'row'); }
-        var label = node('span', headings[index] + ': ', 'cell-label');
-        label.setAttribute('aria-hidden', 'true');
-        cell.appendChild(label);
-        cell.appendChild(node('span', value));
-        row.appendChild(cell);
-      });
-      body.appendChild(row);
+      var chip = chipById(r.chipId);
+      var won = r.outcome === 'won';
+      var item = node('li', null, won ? 'matchup won' : 'matchup lost');
+      var faces = node('div', null, 'matchup-faces');
+      faces.appendChild(chipBlock(chip, true));
+      faces.appendChild(node('span', 'vs', 'versus'));
+      faces.appendChild(threatBlock(job));
+      item.appendChild(faces);
+      item.appendChild(node('span', job.name, 'matchup-job'));
+      item.appendChild(node('span', chip.name + ' vs ' + job.threatName, 'matchup-names'));
+      item.appendChild(node('span', (won ? 'Won · ' : 'Lost · ') + commas(r.score) + ' points', 'matchup-result'));
+      list.appendChild(item);
     });
-    table.appendChild(body);
-    return table;
+    return list;
+  }
+  // The pay-off after the score: which chip was Halden's, then what the game was teaching.
+  function revealPanel() {
+    var panel = node('section', null, 'panel reveal-panel');
+    data.chips.forEach(function (chip) {
+      if (chip.realName) { panel.appendChild(chipBlock(chip, false)); }
+    });
+    panel.appendChild(node('p', textFor('halden-reveal'), 'reveal'));
+    panel.appendChild(node('p', textFor('lesson'), 'lesson'));
+    var more = button('Learn more', drawChipPage);
+    more.className = 'learn-more final-control';
+    panel.appendChild(more);
+    return panel;
   }
 
-  // The Halden card. See chips shows and hides the three chips on this same screen.
-  function haldenCard() {
-    var card = node('section', null, 'panel halden-card');
-    card.appendChild(node('h2', textFor('halden-card')));
-    var list = node('ul', null, 'card-chips');
-    list.id = 'card-chips';
-    list.hidden = true;
+  // The page behind "Learn more": what the Halden chip is and which real-world
+  // uses it suits. It is part of the final screen, so the run is left as it is.
+  function drawChipPage() {
+    var back;
     data.chips.forEach(function (chip) {
-      list.appendChild(node('li', chip.name + ': speed ' + chip.speed + ', accuracy ' + chip.accuracy +
-        '%, power per scan ' + chip.power + ', cost $' + chip.cost));
+      if (!chip.realName) { return; }
+      var h1 = begin('Meet the ' + chip.realName);
+      mount.className = 'final-screen';
+      mount.appendChild(chipBlock(chip, false));
+      mount.appendChild(node('p', textFor('halden-about'), 'about'));
+
+      mount.appendChild(node('h2', 'Where it fits'));
+      var fits = node('ul', null, 'fit-list');
+      data.jobs.forEach(function (job) {
+        var item = node('li', null, 'panel');
+        item.appendChild(node('h3', textFor('halden-case-' + job.jobNumber)));
+        item.appendChild(node('p', textFor('halden-fit-' + job.jobNumber)));
+        fits.appendChild(item);
+      });
+      mount.appendChild(fits);
+
+      var row = actionBar();
+      back = button('Back to results', render);
+      row.appendChild(back);
+      focusOn(h1);
     });
-    var toggle = button('See chips', function () {
-      var open = list.hidden;
-      list.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      // Without this the list can open behind the bottom bar and the button looks dead.
-      if (open && list.scrollIntoView) { list.scrollIntoView({ block: 'nearest' }); }
-    }, true);
-    toggle.className = 'secondary final-control';
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-controls', list.id);
-    card.appendChild(toggle);
-    card.appendChild(list);
-    return card;
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); }
   }
 
   function drawFinal() {
@@ -760,15 +874,19 @@ var ui = (function () {
     if (!info.ok) { throw new Error(info.reason); }
     var summary = info.report;
     if (!summary.tier) { throw new Error('The data has no score tiers'); }
-    begin(summary.jobsDone + ' of ' + data.jobs.length + ' jobs done');
-    mount.appendChild(scoreBlock(summary));
-    mount.appendChild(tierBar(summary.tier));
+    begin(summary.jobsDone + ' of ' + data.jobs.length + ' jobs completed');
+    mount.className = 'final-screen';
+    var trophy = node('section', null, 'trophy-card');
+    var cup = node('span', '🏆', 'trophy');
+    cup.setAttribute('aria-hidden', 'true');
+    trophy.appendChild(cup);
+    trophy.appendChild(scoreBlock(summary));
+    trophy.appendChild(tierBar(summary.tier));
+    trophy.appendChild(matchups(summary.rounds));
+    mount.appendChild(trophy);
+    mount.appendChild(revealPanel());
     var share = shareControl(summary.shareText);
     mount.appendChild(share.root);
-    mount.appendChild(node('h2', 'Round by round'));
-    mount.appendChild(roundTable(summary.rounds));
-    if (summary.leanedLine) { mount.appendChild(node('p', summary.leanedLine, 'leaned-line')); }
-    mount.appendChild(haldenCard());
     var row = actionBar();
     var again = button('Play again', function () {
       if (rules.canMoveTo(run, 'title', data)) {

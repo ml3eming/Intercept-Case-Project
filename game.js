@@ -102,7 +102,7 @@ var rules = (function () {
   }
 
   // The three short round names, fixed in the rules (BR5.3).
-  var ROUND_NAMES = ['Doorbell', 'Robot', 'Sensors'];
+  var ROUND_NAMES = ['Porch', 'Forklift', 'Aisle'];
 
   function newRun(data) {
     need('data', data);

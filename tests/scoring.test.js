@@ -270,14 +270,14 @@ test('worked example: lost, won, won totalling 26,100 gives the two-line share t
   assert.strictEqual(r.jobsDone, 2);
   assert.strictEqual(r.totalScore, 26100);
   assert.strictEqual(r.scoreText, '26,100');
-  assert.strictEqual(r.shareText, 'Chip Quest 🔋 26,100 pts\n🟥🟩🟩 Doorbell, Robot, Sensors');
+  assert.strictEqual(r.shareText, 'Chip Quest 🔋 26,100 pts\n🟥🟩🟩 Porch, Forklift, Aisle');
   assert.strictEqual(r.rounds, run.roundResults);
 });
 
 test('share text with a tier adds its name in brackets and has no trailing newline (test data)', () => {
   const run = finalRun(['halden'], [result('lost', 0), result('won', 600), result('won', 25500)]);
   const text = rules.finalSummary(run, testData()).report.shareText;
-  assert.strictEqual(text, 'Chip Quest 🔋 26,100 pts (Test Band Four)\n🟥🟩🟩 Doorbell, Robot, Sensors');
+  assert.strictEqual(text, 'Chip Quest 🔋 26,100 pts (Test Band Four)\n🟥🟩🟩 Porch, Forklift, Aisle');
   assert.ok(!text.endsWith('\n'));
   assert.strictEqual(text.split('\n').length, 2);
 });
@@ -289,10 +289,10 @@ test('zero wins: total 0, text "0", lowest band when bands exist, three red squa
   assert.strictEqual(plain.scoreText, '0');
   assert.strictEqual(plain.jobsDone, 0);
   assert.strictEqual(plain.tier, null);
-  assert.strictEqual(plain.shareText, 'Chip Quest 🔋 0 pts\n🟥🟥🟥 Doorbell, Robot, Sensors');
+  assert.strictEqual(plain.shareText, 'Chip Quest 🔋 0 pts\n🟥🟥🟥 Porch, Forklift, Aisle');
   const banded = rules.finalSummary(run, testData()).report;
   assert.strictEqual(banded.tier.tierNumber, 1);
-  assert.strictEqual(banded.shareText, 'Chip Quest 🔋 0 pts (Test Band One)\n🟥🟥🟥 Doorbell, Robot, Sensors');
+  assert.strictEqual(banded.shareText, 'Chip Quest 🔋 0 pts (Test Band One)\n🟥🟥🟥 Porch, Forklift, Aisle');
 });
 
 test('the summary holds exactly the fields in entities.md', () => {
@@ -312,7 +312,7 @@ test('a played three-round run gives a summary that matches the round reports', 
   }
   const r = rules.finalSummary(run, plainData()).report;
   assert.strictEqual(r.totalScore, 850 + 600 + 25500);
-  assert.strictEqual(r.shareText, 'Chip Quest 🔋 26,950 pts\n🟩🟩🟩 Doorbell, Robot, Sensors');
+  assert.strictEqual(r.shareText, 'Chip Quest 🔋 26,950 pts\n🟩🟩🟩 Porch, Forklift, Aisle');
 });
 
 // ---------- data check (BR6.2) ----------

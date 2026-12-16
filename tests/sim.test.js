@@ -450,10 +450,10 @@ test('proposals: a broken copy gets a proposal that fixes it, listed with words 
   assert.strictEqual(rows.length, 1);
   const found = sim.proposeNumbers(broken, rows, 1, 200, { trialRuns: 200 });
   assert.ok(found.length >= 1 && found.length <= 5);
-  assert.strictEqual(found[0].description, 'Blazer X power from 6 to 7');
+  assert.strictEqual(found[0].description, 'Bolt power from 6 to 7');
   assert.strictEqual(found[0].path, 'chips[2].power');
   assert.deepStrictEqual([found[0].from, found[0].to, found[0].size], [6, 7, 1]);
-  assert.ok(found[0].result.includes('round 1 Blazer X at most 0%'));
+  assert.ok(found[0].result.includes('round 1 Bolt at most 0%'));
   assert.ok(found[0].result.includes('200 runs per cell'));
   assert.strictEqual(chipOf(broken, 'blazer').power, 6, 'the copy that was handed in is unchanged too');
   for (let i = 1; i < found.length; i += 1) { assert.ok(found[i].size >= found[i - 1].size, 'smallest first'); }
@@ -547,7 +547,7 @@ test('report: the table has nine cells and shows Blazer X in Sensors as not allo
   assert.ok(t.includes('not allowed (Over budget: $4 allowed) - met, target not allowed'));
   assert.strictEqual(t.split('\n').filter((l) => /^\| \d\. /.test(l)).length, 3);
   assert.strictEqual((t.match(/ - (met|NOT MET), target /g) || []).length, 9);
-  assert.ok(t.includes('| 1. Doorbell camera |'));
+  assert.ok(t.includes('| 1. Porch Sentinel |'));
   assert.ok(t.includes('Wins mix (0 / 1 / 2 / 3 wins)'));
   ['always fastest', 'always cheapest', 'random', 'best match'].forEach((n) => assert.ok(t.includes('| ' + n + ' |')));
 });
@@ -586,9 +586,9 @@ test('runner: a failing target gives exit code 1, a proposal section, and leaves
   const before = JSON.stringify(REAL);
   const r = smallRun(['--seed', '1', '--runs', '150'], undefined, { data: brokenBlazer(), trialRuns: 150 });
   assert.strictEqual(r.code, 1);
-  assert.ok(r.text.includes('1 of 9 targets are NOT met: round 1 Blazer X at most 0%'));
+  assert.ok(r.text.includes('1 of 9 targets are NOT met: round 1 Bolt at most 0%'));
   assert.ok(r.text.includes('## Proposed number changes'));
-  assert.ok(r.text.includes('- Blazer X power from 6 to 7 (chips[2].power).'));
+  assert.ok(r.text.includes('- Bolt power from 6 to 7 (chips[2].power).'));
   assert.ok(r.text.includes('None is applied'));
   assert.strictEqual(JSON.stringify(REAL), before);
 });

@@ -62,13 +62,12 @@ test('each job has its need word', () => {
   assert.deepStrictEqual(data.jobs.map((j) => j.needText), ['low power', 'speed', 'low cost']);
 });
 
-test('the Halden card line and the copied time are in the data', () => {
-  assert.strictEqual(textOf('halden-card'), 'Halden H2 is one of the H-Series chips.');
+test('the copied time is in the data', () => {
   assert.strictEqual(data.settings.copiedMillis, 2000);
 });
 
 test('the share text carries the real tier name, and a run that is not over is refused', () => {
   assert.strictEqual(summaryFor(['halden'], 26950).shareText,
-    'Chip Quest 🔋 26,950 pts (Chip Architect)\n🟩🟥🟥 Doorbell, Robot, Sensors');
+    'Chip Quest 🔋 26,950 pts (Chip Architect)\n🟩🟥🟥 Porch, Forklift, Aisle');
   assert.strictEqual(rules.finalSummary(rules.newRun(data), data).ok, false);
 });

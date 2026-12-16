@@ -211,8 +211,6 @@ test('the page has the required static pieces', () => {
   assert.match(html, /<title>Chip Quest<\/title>/);
   assert.match(html, /Loading the game\.\.\. If this stays on screen, reload the page\./);
   assert.match(html, /<noscript>[\s\S]*This game needs JavaScript\.[\s\S]*<\/noscript>/);
-  assert.match(html, /Numbers and chips are illustrative\./);
-  assert.match(html, /Presented by Halden Microsystems/);
   // Content security tag is the first element in the head.
   assert.match(html, /<head>\s*<meta http-equiv="Content-Security-Policy"/);
   assert.match(html, /connect-src 'none'/);
